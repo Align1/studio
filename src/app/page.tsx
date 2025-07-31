@@ -1,3 +1,34 @@
+'use client';
+
+import { useState } from 'react';
+import type { Timeframe } from '@/data/time-data';
+import { timeData } from '@/data/time-data';
+import { ProfileCard } from '@/components/dashboard/ProfileCard';
+import { TimeCard } from '@/components/dashboard/TimeCard';
+
 export default function Home() {
-  return <></>;
+  const [timeframe, setTimeframe] = useState<Timeframe>('weekly');
+
+  return (
+    <main className="min-h-screen w-full bg-background text-foreground flex items-center justify-center p-4 sm:p-6 lg:p-8">
+      <div className="w-full max-w-6xl">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 auto-rows-fr gap-6">
+          <div className="lg:row-span-2">
+            <ProfileCard selectedTimeframe={timeframe} setTimeframe={setTimeframe} />
+          </div>
+
+          {timeData.map((item) => (
+            <TimeCard
+              key={item.title}
+              title={item.title}
+              icon={item.icon}
+              bgColor={item.color}
+              timeframeData={item.timeframes[timeframe]}
+              timeframe={timeframe}
+            />
+          ))}
+        </div>
+      </div>
+    </main>
+  );
 }
