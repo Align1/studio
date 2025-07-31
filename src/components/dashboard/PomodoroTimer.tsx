@@ -1,0 +1,134 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { Play, Pause, RefreshCw, Coffee, BrainCircuit } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
+
+type TimerMode = 'pomodoro' | 'shortBreak' | 'longBreak';
+
+const TIME_SETTINGS = {
+  pomodoro: 25 * 60,
+  shortBreak: 5 * 60,
+  longBreak: 15 * 60,
+};
+
+export function PomodoroTimer() {
+  const [mode, setMode] = useState<TimerMode>('pomodoro');
+  const [time, setTime] = useState(TIME_SETTINGS[mode]);
+  const [isActive, setIsActive] = useState(false);
+  const [pomodoros, setPomodoros] = useState(0);
+
+  const switchMode = useCallback((newMode: TimerMode) => {
+    setIsActive(false);
+    setMode(newMode);
+    setTime(TIME_SETTINGS[newMode]);
+  }, []);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+
+    if (isActive && time > 0) {
+      interval = setInterval(() => {
+        setTime((t) => t - 1);
+      }, 1000);
+    } else if (time === 0) {
+      if (mode === 'pomodoro') {
+        const newPomodoros = pomodoros + 1;
+        setPomodoros(newPomodoros);
+        if (newPomodoros % 4 === 0) {
+          switchMode('longBreak');
+        } else {
+          switchMode('shortBreak');
+        }
+      } else {
+        switchMode('pomodoro');
+      }
+      // Play a sound
+      const audio = new Audio('/sounds/notification.mp3');
+      audio.play().catch(() => {});
+    }
+
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
+  }, [isActive, time, mode, pomodoros, switchMode]);
+
+  const toggleTimer = () => {
+    setIsActive(!isActive);
+  };
+
+  const resetTimer = () => {
+    setIsActive(false);
+    setTime(TIME_SETTINGS[mode]);
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const progress = ((TIME_SETTINGS[mode] - time) / TIME_SETTINGS[mode]) * 100;
+
+  const modeConfig = {
+    pomodoro: {
+      label: 'Pomodoro',
+      icon: <BrainCircuit className="w-5 h-5" />,
+      color: 'bg-destructive',
+    },
+    shortBreak: {
+      label: 'Short Break',
+      icon: <Coffee className="w-5 h-5" />,
+      color: 'bg-primary',
+    },
+    longBreak: {
+      label: 'Long Break',
+      icon: <Coffee className="w-5 h-5" />,
+      color: 'bg-green-500',
+    },
+  };
+
+  return (
+    <Card className="w-full h-full flex flex-col items-center justify-center shadow-lg">
+      <CardHeader className="text-center w-full pt-6">
+        <div className="flex justify-center gap-2 mb-4">
+          {Object.keys(TIME_SETTINGS).map((m) => (
+            <Button
+              key={m}
+              variant={mode === m ? 'default' : 'outline'}
+              onClick={() => switchMode(m as TimerMode)}
+              className={cn(mode === m ? modeConfig[m as TimerMode].color : '', "hover:opacity-80")}
+            >
+              {modeConfig[m as TimerMode].icon}
+              <span className="ml-2">{modeConfig[m as TimerMode].label}</span>
+            </Button>
+          ))}
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-col items-center justify-center flex-grow w-full px-6 pb-6">
+        <div className="relative w-48 h-48 flex items-center justify-center">
+          <Progress value={progress} className="absolute w-full h-full rounded-full" />
+          <div className="absolute text-5xl font-bold text-foreground">
+            {formatTime(time)}
+          </div>
+        </div>
+        <div className="flex gap-4 mt-6">
+          <Button onClick={toggleTimer} size="lg" className="px-8 py-6 text-xl">
+            {isActive ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8" />}
+            <span className="sr-only">{isActive ? 'Pause' : 'Play'}</span>
+          </Button>
+          <Button onClick={resetTimer} variant="outline" size="lg" className="px-8 py-6">
+            <RefreshCw className="w-8 h-8" />
+            <span className="sr-only">Reset</span>
+          </Button>
+        </div>
+        <p className="mt-4 text-muted-foreground">Pomodoros completed: {pomodoros}</p>
+      </CardContent>
+    </Card>
+  );
+}

@@ -5,6 +5,7 @@ import type { Timeframe } from '@/data/time-data';
 import { timeData } from '@/data/time-data';
 import { ProfileCard } from '@/components/dashboard/ProfileCard';
 import { TimeCard } from '@/components/dashboard/TimeCard';
+import { PomodoroTimer } from '@/components/dashboard/PomodoroTimer';
 
 export default function Home() {
   const [timeframe, setTimeframe] = useState<Timeframe>('weekly');
@@ -15,6 +16,9 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 auto-rows-fr gap-6">
           <div className="lg:row-span-2">
             <ProfileCard selectedTimeframe={timeframe} setTimeframe={setTimeframe} />
+          </div>
+          <div className="lg:col-span-3 lg:row-span-1">
+            <PomodoroTimer />
           </div>
 
           {timeData.map((item) => (
