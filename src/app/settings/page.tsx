@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,11 +13,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useToast } from '@/hooks/use-toast';
 
 const profileFormSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -33,6 +34,8 @@ export default function SettingsPage() {
   const [notifications, setNotifications] = useState(true);
   const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
   const [theme, setTheme] = useState('dark');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -68,6 +71,25 @@ export default function SettingsPage() {
       document.documentElement.className = newTheme;
        // This is a bit of a hack to trigger a storage event that other tabs will listen to
       window.dispatchEvent(new Event('storage'));
+    }
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) { // 2MB limit
+        toast({
+          title: 'File too large',
+          description: 'Please upload an image smaller than 2MB.',
+          variant: 'destructive',
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        form.setValue('avatar', reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -143,6 +165,26 @@ export default function SettingsPage() {
                                                 <FormMessage />
                                             </FormItem>
                                         )}
+                                    />
+                                    <div className="relative">
+                                      <div className="absolute inset-0 flex items-center">
+                                        <span className="w-full border-t" />
+                                      </div>
+                                      <div className="relative flex justify-center text-xs uppercase">
+                                        <span className="bg-background px-2 text-muted-foreground">
+                                          Or
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                                      <Upload className="mr-2 h-4 w-4" /> Upload File
+                                    </Button>
+                                    <Input
+                                      type="file"
+                                      ref={fileInputRef}
+                                      onChange={handleFileChange}
+                                      className="hidden"
+                                      accept="image/png, image/jpeg, image/gif"
                                     />
                                     <DialogFooter>
                                         <DialogClose asChild>
@@ -233,3 +275,5 @@ export default function SettingsPage() {
     </SidebarProvider>
   );
 }
+
+    
