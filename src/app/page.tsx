@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { TimeframeSwitcher } from '@/components/dashboard/TimeframeSwitcher';
 import { HoursChart } from '@/components/dashboard/HoursChart';
 import { TaskList, Project } from '@/components/dashboard/TaskList';
-import { PomodoroTimer } from '@/components/dashboard/PomodoroTimer';
 import Link from 'next/link';
 import { projectData as initialProjectData } from '@/data/projects';
 
@@ -93,20 +92,19 @@ export default function Home() {
           <ProfileCard />
           <TimeframeSwitcher selected={timeframe} onSelect={setTimeframe} />
           <HoursChart timeframe={timeframe} />
-          <TaskList
-            timeframe={timeframe}
-            tasks={tasks}
-            activeTaskId={activeTaskId}
-            onTogglePlay={handleTogglePlay}
-           />
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className="flex flex-col items-center justify-center p-4">
+      <SidebarInset className="flex flex-col p-4">
           <header className="flex w-full items-center justify-start p-2 md:hidden">
              <SidebarTrigger />
           </header>
-          <div className="flex-grow w-full max-w-md flex items-center justify-center">
-            <PomodoroTimer />
+          <div className="flex-grow w-full max-w-4xl mx-auto py-8">
+            <TaskList
+              timeframe={timeframe}
+              tasks={tasks}
+              activeTaskId={activeTaskId}
+              onTogglePlay={handleTogglePlay}
+            />
           </div>
       </SidebarInset>
     </SidebarProvider>
