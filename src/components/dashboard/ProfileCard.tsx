@@ -1,14 +1,8 @@
 import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { Timeframe } from '@/data/time-data';
 
-interface ProfileCardProps {
-  selectedTimeframe: Timeframe;
-  setTimeframe: (timeframe: Timeframe) => void;
-}
-
-export const ProfileCard: FC<ProfileCardProps> = () => {
+export const ProfileCard: FC = () => {
   return (
     <div className="w-full">
       <div className="flex items-center gap-4">

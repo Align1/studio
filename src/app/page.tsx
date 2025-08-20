@@ -69,7 +69,7 @@ export default function Home() {
           </AddTaskForm>
         </SidebarHeader>
         <SidebarContent className="p-4 space-y-6">
-          <ProfileCard selectedTimeframe={timeframe} setTimeframe={setTimeframe} />
+          <ProfileCard />
           <TimeframeSwitcher selected={timeframe} onSelect={setTimeframe} />
           <HoursChart timeframe={timeframe} />
           <TaskList timeframe={timeframe} />
