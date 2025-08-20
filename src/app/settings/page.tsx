@@ -17,6 +17,7 @@ import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 const profileFormSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -31,6 +32,7 @@ export default function SettingsPage() {
   const [longBreak, setLongBreak] = useState(15);
   const [notifications, setNotifications] = useState(true);
   const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
+  const [theme, setTheme] = useState('dark');
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -44,6 +46,10 @@ export default function SettingsPage() {
     const storedName = localStorage.getItem('userName') || 'Lucas Bennett';
     const storedAvatar = localStorage.getItem('userAvatar') || 'https://placehold.co/100x100.png';
     form.reset({ name: storedName, avatar: storedAvatar });
+
+    const storedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(storedTheme);
+    document.documentElement.className = storedTheme;
   }, [form]);
 
   const onProfileSubmit = (data: ProfileFormValues) => {
@@ -51,10 +57,20 @@ export default function SettingsPage() {
     if(data.avatar) {
         localStorage.setItem('userAvatar', data.avatar);
     }
-    // This is a bit of a hack to trigger a storage event that other tabs will listen to
     window.dispatchEvent(new Event('storage'));
     setIsProfileDialogOpen(false);
   };
+  
+  const handleThemeChange = (newTheme: string) => {
+    if (newTheme) {
+      setTheme(newTheme);
+      localStorage.setItem('theme', newTheme);
+      document.documentElement.className = newTheme;
+       // This is a bit of a hack to trigger a storage event that other tabs will listen to
+      window.dispatchEvent(new Event('storage'));
+    }
+  };
+
 
   return (
     <SidebarProvider>
@@ -181,9 +197,12 @@ export default function SettingsPage() {
                     <CardDescription>Adjust the look and feel of the app.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
+                     <div className="flex items-center justify-between">
                         <Label>Theme</Label>
-                        <span>Dark</span>
+                         <ToggleGroup type="single" value={theme} onValueChange={handleThemeChange} aria-label="Theme">
+                            <ToggleGroupItem value="light" aria-label="Light theme">Light</ToggleGroupItem>
+                            <ToggleGroupItem value="dark" aria-label="Dark theme">Dark</ToggleGroupItem>
+                        </ToggleGroup>
                     </div>
                 </CardContent>
             </Card>
