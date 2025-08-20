@@ -15,10 +15,10 @@ const timeframes: Timeframe[] = ['daily', 'weekly', 'monthly'];
 
 export const ProfileCard: FC<ProfileCardProps> = ({ selectedTimeframe, setTimeframe }) => {
   return (
-    <Card className="w-full h-full overflow-hidden shadow-lg">
+    <Card className="w-full h-full overflow-hidden shadow-lg bg-card">
       <div className="bg-primary p-8">
         <div className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-6">
-          <Avatar className="h-20 w-20 border-4 border-white">
+          <Avatar className="h-20 w-20 border-4 border-primary-foreground/50">
             <AvatarImage src="https://placehold.co/100x100.png" alt="Jeremy Robson" data-ai-hint="profile person" />
             <AvatarFallback>JR</AvatarFallback>
           </Avatar>
