@@ -27,7 +27,7 @@ export default function Home() {
         setTasks(prevTasks =>
           prevTasks.map(task => {
             if (task.id === activeTaskId) {
-              const [hours, minutes, seconds] = task.time.split(/[\s'"]+/).map(Number);
+              const [hours = 0, minutes = 0, seconds = 0] = task.time.split(/h|m|s/).map(s => parseInt(s.trim(), 10) || 0);
               let totalSeconds = hours * 3600 + minutes * 60 + seconds;
               totalSeconds++;
               const newHours = Math.floor(totalSeconds / 3600);
