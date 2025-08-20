@@ -9,8 +9,9 @@ export interface TimeframeData {
   previous: number;
 }
 
-interface TimeTrackingItem {
+export interface TimeTrackingItem {
   title: string;
+  description: string;
   icon: FC<LucideProps>;
   color: string;
   timeframes: {
@@ -21,6 +22,7 @@ interface TimeTrackingItem {
 export const timeData: TimeTrackingItem[] = [
   {
     title: 'Work',
+    description: 'Software Development',
     icon: Briefcase,
     color: '#ff8c66', // Soft Orange
     timeframes: {
@@ -40,6 +42,7 @@ export const timeData: TimeTrackingItem[] = [
   },
   {
     title: 'Play',
+    description: 'Video Games',
     icon: Gamepad2,
     color: '#56c2e6', // Soft Blue
     timeframes: {
@@ -59,6 +62,7 @@ export const timeData: TimeTrackingItem[] = [
   },
   {
     title: 'Study',
+    description: 'React & TypeScript',
     icon: BookOpen,
     color: '#ff5c7c', // Light Red
     timeframes: {
@@ -78,6 +82,7 @@ export const timeData: TimeTrackingItem[] = [
   },
   {
     title: 'Exercise',
+    description: 'Gym Session',
     icon: Dumbbell,
     color: '#4acf81', // Lime Green
     timeframes: {
@@ -97,6 +102,7 @@ export const timeData: TimeTrackingItem[] = [
   },
   {
     title: 'Social',
+    description: 'Dinner with friends',
     icon: Users,
     color: '#7536d3', // Violet
     timeframes: {
@@ -116,6 +122,7 @@ export const timeData: TimeTrackingItem[] = [
   },
   {
     title: 'Self Care',
+    description: 'Meditation',
     icon: Heart,
     color: '#f1c65b', // Soft Yellow
     timeframes: {
