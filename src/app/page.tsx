@@ -52,6 +52,7 @@ export default function Home() {
   }, [activeTaskId]);
 
   useEffect(() => {
+    // @ts-ignore
     setTasks(initialProjectData[timeframe] || initialProjectData.daily);
     setActiveTaskId(null);
   }, [timeframe]);
@@ -67,6 +68,18 @@ export default function Home() {
 
   const handleAddTask = () => {
     // ...
+  };
+
+  const handleUpdateTask = (taskId: number, newDescription: string) => {
+    setTasks(prevTasks =>
+      prevTasks.map(task =>
+        task.id === taskId ? { ...task, description: newDescription } : task
+      )
+    );
+  };
+
+  const handleDeleteTask = (taskId: number) => {
+    setTasks(prevTasks => prevTasks.filter(task => task.id !== taskId));
   };
 
 
@@ -104,6 +117,8 @@ export default function Home() {
               tasks={tasks}
               activeTaskId={activeTaskId}
               onTogglePlay={handleTogglePlay}
+              onUpdateTask={handleUpdateTask}
+              onDeleteTask={handleDeleteTask}
             />
           </div>
       </SidebarInset>

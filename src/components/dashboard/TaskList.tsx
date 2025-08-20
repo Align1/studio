@@ -1,11 +1,46 @@
 
-import { Timeframe } from '@/data/time-data';
-import { Card, CardContent } from '@/components/ui/card';
+'use client'
+
+import { useState } from 'react';
 import Image from 'next/image';
-import { Button } from '../ui/button';
-import { Pause, Play } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { MoreHorizontal, Play, Pause, Edit, Trash2 } from 'lucide-react';
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import type { Timeframe } from '@/data/time-data';
 import { projectData } from '@/data/projects';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 export interface Project {
   id: number;
@@ -21,19 +56,141 @@ interface TaskListProps {
   tasks: Project[];
   activeTaskId: number | null;
   onTogglePlay: (taskId: number) => void;
+  onUpdateTask: (taskId: number, newDescription: string) => void;
+  onDeleteTask: (taskId: number) => void;
 }
 
 const formatTime = (timeStr: string) => {
-    const [hours = 0, minutes = 0, seconds = 0] = timeStr.split(/h|m|s/).map(s => parseInt(s.trim(), 10) || 0);
-    const h = String(hours).padStart(2, '0');
-    const m = String(minutes).padStart(2, '0');
-    const s = String(seconds).padStart(2, '0');
-    return `${h}:${m}:${s}`;
+  const [hours = 0, minutes = 0, seconds = 0] = timeStr.split(/h|m|s/).map(s => parseInt(s.trim(), 10) || 0);
+  const h = String(hours).padStart(2, '0');
+  const m = String(minutes).padStart(2, '0');
+  const s = String(seconds).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
+const formSchema = z.object({
+  description: z.string().min(1, 'Description is required'),
+});
+
+function TaskItem({
+  item,
+  isActive,
+  onTogglePlay,
+  onUpdate,
+  onDelete,
+}: {
+  item: Project;
+  isActive: boolean;
+  onTogglePlay: (id: number) => void;
+  onUpdate: (id: number, description: string) => void;
+  onDelete: (id: number) => void;
+}) {
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm({
+    resolver: zodResolver(formSchema),
+    defaultValues: { description: item.description },
+  });
+
+  const onSubmit = (data: { description: string }) => {
+    onUpdate(item.id, data.description);
+    setIsEditDialogOpen(false);
+    reset({ description: data.description });
+  };
+
+  return (
+    <Card className={cn("overflow-hidden bg-card transition-all", isActive && "ring-2 ring-primary")}>
+      <CardContent className="p-4 flex justify-between items-center">
+        <div className="flex items-center gap-4 flex-grow">
+          <div className="flex-grow">
+            <p className="font-semibold text-lg">{item.title}</p>
+            <p className="text-sm text-muted-foreground">{isActive ? formatTime(item.time) : item.description}</p>
+            <Button variant="secondary" size="sm" className="mt-2" onClick={() => onTogglePlay(item.id)}>
+              {isActive ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
+              {isActive ? 'Pause' : 'Play'}
+            </Button>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+            <Image src={item.image} alt={item.title} width={80} height={80} className="rounded-md" data-ai-hint={item.hint} />
+            <AlertDialog>
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                    <MoreHorizontal />
+                    <span className="sr-only">Options</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DialogTrigger asChild>
+                    <DropdownMenuItem>
+                      <Edit className="mr-2 h-4 w-4" />
+                      Edit
+                    </DropdownMenuItem>
+                  </DialogTrigger>
+                  <AlertDialogTrigger asChild>
+                    <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Delete
+                    </DropdownMenuItem>
+                  </AlertDialogTrigger>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Edit Task</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                  <div>
+                    <Label htmlFor="description">Description</Label>
+                    <Input id="description" {...register('description')} />
+                    {errors.description && (
+                      <p className="text-destructive text-sm mt-1">
+                        {errors.description.message}
+                      </p>
+                    )}
+                  </div>
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button type="button" variant="outline">
+                        Cancel
+                      </Button>
+                    </DialogClose>
+                    <Button type="submit">Save</Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete the task.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => onDelete(item.id)}>
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </Dialog>
+          </AlertDialog>
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 
-export function TaskList({ timeframe, tasks, activeTaskId, onTogglePlay }: TaskListProps) {
-  const dailyTasks = projectData.daily;
+export function TaskList({ timeframe, tasks, activeTaskId, onTogglePlay, onUpdateTask, onDeleteTask }: TaskListProps) {
   const weeklyTasks = projectData.weekly;
 
   return (
@@ -42,21 +199,14 @@ export function TaskList({ timeframe, tasks, activeTaskId, onTogglePlay }: TaskL
         <h2 className="text-2xl font-bold mb-4">Today</h2>
         <div className="space-y-4">
           {tasks.map((item) => (
-            <Card key={item.id} className={cn("overflow-hidden bg-card transition-all", activeTaskId === item.id && "ring-2 ring-primary")}>
-              <CardContent className="p-4 flex justify-between items-center">
-                <div className="flex items-center gap-4">
-                  <div className="flex-grow">
-                    <p className="font-semibold text-lg">{item.title}</p>
-                    <p className="text-sm text-muted-foreground">{activeTaskId === item.id ? formatTime(item.time) : item.description}</p>
-                    <Button variant="secondary" size="sm" className="mt-2" onClick={() => onTogglePlay(item.id)}>
-                      {activeTaskId === item.id ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
-                      {activeTaskId === item.id ? 'Pause' : 'Play'}
-                    </Button>
-                  </div>
-                </div>
-                <Image src={item.image} alt={item.title} width={80} height={80} className="rounded-md" data-ai-hint={item.hint} />
-              </CardContent>
-            </Card>
+            <TaskItem
+              key={item.id}
+              item={item}
+              isActive={activeTaskId === item.id}
+              onTogglePlay={onTogglePlay}
+              onUpdate={onUpdateTask}
+              onDelete={onDeleteTask}
+            />
           ))}
         </div>
       </div>
