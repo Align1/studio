@@ -14,9 +14,7 @@ interface TimeTrackingItem {
   icon: FC<LucideProps>;
   color: string;
   timeframes: {
-    daily: TimeframeData;
-    weekly: TimeframeData;
-    monthly: TimeframeData;
+    [key in Timeframe]: TimeframeData;
   };
 }
 
