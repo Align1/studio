@@ -1,15 +1,11 @@
 
-import { Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import type { ReactNode } from 'react';
 
-export function Header() {
+export function Header({ children }: { children?: ReactNode }) {
   return (
     <header className="flex items-center justify-between">
       <h1 className="text-2xl font-bold text-foreground">Time Tracker</h1>
-      <Button>
-        <Plus className="h-4 w-4 mr-2" />
-        Add Task
-      </Button>
+      {children}
     </header>
   );
 }
