@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -70,10 +71,10 @@ export default function Home() {
     // ...
   };
 
-  const handleUpdateTask = (taskId: number, newDescription: string) => {
+  const handleUpdateTask = (taskId: number, newTitle: string, newDescription: string, newTime: string) => {
     setTasks(prevTasks =>
       prevTasks.map(task =>
-        task.id === taskId ? { ...task, description: newDescription } : task
+        task.id === taskId ? { ...task, title: newTitle, description: newDescription, time: newTime } : task
       )
     );
   };

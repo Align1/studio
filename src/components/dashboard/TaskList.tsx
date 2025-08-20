@@ -1,4 +1,5 @@
 
+
 'use client'
 
 import { useState } from 'react';
@@ -57,7 +58,7 @@ interface TaskListProps {
   tasks: Project[];
   activeTaskId: number | null;
   onTogglePlay: (taskId: number) => void;
-  onUpdateTask: (taskId: number, newDescription: string) => void;
+  onUpdateTask: (taskId: number, newTitle: string, newDescription: string, newTime: string) => void;
   onDeleteTask: (taskId: number) => void;
 }
 
@@ -70,7 +71,9 @@ const formatTime = (timeStr: string) => {
 }
 
 const formSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
   description: z.string().min(1, 'Description is required'),
+  time: z.string().regex(/^\d+h \d+m \d+s$/, 'Time must be in "Xh Xm Xs" format'),
 });
 
 function TaskItem({
@@ -83,7 +86,7 @@ function TaskItem({
   item: Project;
   isActive: boolean;
   onTogglePlay: (id: number) => void;
-  onUpdate: (id: number, description: string) => void;
+  onUpdate: (id: number, title: string, description: string, time: string) => void;
   onDelete: (id: number) => void;
 }) {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -94,13 +97,13 @@ function TaskItem({
     reset,
   } = useForm({
     resolver: zodResolver(formSchema),
-    defaultValues: { description: item.description },
+    defaultValues: { title: item.title, description: item.description, time: item.time },
   });
 
-  const onSubmit = (data: { description: string }) => {
-    onUpdate(item.id, data.description);
+  const onSubmit = (data: { title: string; description: string; time: string }) => {
+    onUpdate(item.id, data.title, data.description, data.time);
     setIsEditDialogOpen(false);
-    reset({ description: data.description });
+    reset(data);
   };
 
   return (
@@ -152,11 +155,29 @@ function TaskItem({
                   </DialogHeader>
                   <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     <div>
+                      <Label htmlFor="title">Title</Label>
+                      <Input id="title" {...register('title')} />
+                      {errors.title && (
+                        <p className="text-destructive text-sm mt-1">
+                          {errors.title.message}
+                        </p>
+                      )}
+                    </div>
+                    <div>
                       <Label htmlFor="description">Description</Label>
                       <Input id="description" {...register('description')} />
                       {errors.description && (
                         <p className="text-destructive text-sm mt-1">
                           {errors.description.message}
+                        </p>
+                      )}
+                    </div>
+                     <div>
+                      <Label htmlFor="time">Time</Label>
+                      <Input id="time" {...register('time')} />
+                      {errors.time && (
+                        <p className="text-destructive text-sm mt-1">
+                          {errors.time.message}
                         </p>
                       )}
                     </div>
