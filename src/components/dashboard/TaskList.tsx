@@ -1,33 +1,31 @@
-import { timeData, Timeframe } from '@/data/time-data';
+
+import { Timeframe } from '@/data/time-data';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 import { Button } from '../ui/button';
+import { Pause, Play } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { projectData } from '@/data/projects';
+
+export interface Project {
+  id: number;
+  title: string;
+  description: string;
+  time: string;
+  image: string;
+  hint: string;
+}
 
 interface TaskListProps {
   timeframe: Timeframe;
+  tasks: Project[];
+  activeTaskId: number | null;
+  onTogglePlay: (taskId: number) => void;
 }
 
-const projectData = {
-  daily: [
-    { id: 1, title: 'Project A', description: '8:00 AM - 12:00 PM', time: '4h 0m', image: 'https://placehold.co/100x100.png', hint: 'abstract art' },
-    { id: 2, title: 'Meeting with Client', description: '1:00 PM - 3:00 PM', time: '2h 0m', image: 'https://placehold.co/100x100.png', hint: 'neutral tones' },
-    { id: 3, title: 'Project B', description: '3:30 PM - 5:30 PM', time: '2h 0m', image: 'https://placehold.co/100x100.png', hint: 'minimalist design' },
-  ],
-  weekly: [
-    { id: 1, title: 'Project A', description: 'Project A', time: '20h 0m', image: 'https://placehold.co/100x100.png', hint: 'abstract shape' },
-    { id: 2, title: 'Meeting with Client', description: 'Meeting with Client', time: '10h 0m', image: 'https://placehold.co/100x100.png', hint: 'archway beige' },
-    { id: 3, title: 'Project B', description: 'Project B', time: '15h 0m', image: 'https://placehold.co/100x100.png', hint: 'lines art' },
-  ],
-  monthly: [
-    { id: 1, title: 'Project A', description: 'Project A', time: '80h 0m', image: 'https://placehold.co/100x100.png', hint: 'simple form' },
-    { id: 2, title: 'Meeting with Client', description: 'Meeting with Client', time: '40h 0m', image: 'https://placehold.co/100x100.png', hint: 'geometric design' },
-    { id: 3, title: 'Project B', description: 'Project B', time: '60h 0m', image: 'https://placehold.co/100x100.png', hint: 'modern sculpture' },
-  ]
-}
-
-export function TaskList({ timeframe }: TaskListProps) {
+export function TaskList({ timeframe, tasks, activeTaskId, onTogglePlay }: TaskListProps) {
   const timeframeTitle = timeframe.charAt(0).toUpperCase() + timeframe.slice(1);
-  const data = projectData[timeframe] || projectData.daily;
+  const data = tasks;
   const sectionTitle = timeframe === 'daily' ? 'Today' : `This ${timeframeTitle}`;
 
   return (
@@ -35,16 +33,19 @@ export function TaskList({ timeframe }: TaskListProps) {
       <h2 className="text-xl font-bold">{sectionTitle}</h2>
       <div className="space-y-3">
         {data.map((item) => (
-          <Card key={item.id} className="overflow-hidden bg-card">
+          <Card key={item.id} className={cn("overflow-hidden bg-card transition-all", activeTaskId === item.id && "ring-2 ring-primary")}>
             <CardContent className="p-3 flex justify-between items-center">
               <div className="flex items-center gap-4">
                 <Image src={item.image} alt={item.title} width={64} height={64} className="rounded-md" data-ai-hint={item.hint} />
-                <div>
+                <div className="flex-grow">
                   <p className="font-semibold">{item.title}</p>
                   <p className="text-sm text-muted-foreground">{item.description}</p>
                   <Button variant="link" className="p-0 h-auto text-primary">{item.time}</Button>
                 </div>
               </div>
+               <Button size="icon" variant="ghost" onClick={() => onTogglePlay(item.id)}>
+                {activeTaskId === item.id ? <Pause /> : <Play />}
+              </Button>
             </CardContent>
           </Card>
         ))}
@@ -70,8 +71,12 @@ export function TaskList({ timeframe }: TaskListProps) {
       </div>
       <div className="flex gap-2 pt-4">
         <Button className="flex-1">Start Session</Button>
-        <Button variant="secondary" className="flex-1">Play</Button>
+        <Button variant="secondary" className="flex-1" onClick={() => onTogglePlay(activeTaskId!)} disabled={activeTaskId === null}>
+           {activeTaskId !== null ? <Pause className="mr-2"/> : <Play className="mr-2"/>}
+           {activeTaskId !== null ? 'Pause' : 'Play'}
+        </Button>
       </div>
     </div>
   );
 }
+
