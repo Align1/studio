@@ -1,7 +1,11 @@
 
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Sidebar, SidebarContent, SidebarHeader, SidebarTrigger, SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -11,12 +15,46 @@ import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+
+const profileFormSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  avatar: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
+});
+
+type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 export default function SettingsPage() {
   const [pomodoro, setPomodoro] = useState(25);
   const [shortBreak, setShortBreak] = useState(5);
   const [longBreak, setLongBreak] = useState(15);
   const [notifications, setNotifications] = useState(true);
+  const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: {
+      name: '',
+      avatar: '',
+    },
+  });
+
+  useEffect(() => {
+    const storedName = localStorage.getItem('userName') || 'Lucas Bennett';
+    const storedAvatar = localStorage.getItem('userAvatar') || 'https://placehold.co/100x100.png';
+    form.reset({ name: storedName, avatar: storedAvatar });
+  }, [form]);
+
+  const onProfileSubmit = (data: ProfileFormValues) => {
+    localStorage.setItem('userName', data.name);
+    if(data.avatar) {
+        localStorage.setItem('userAvatar', data.avatar);
+    }
+    // This is a bit of a hack to trigger a storage event that other tabs will listen to
+    window.dispatchEvent(new Event('storage'));
+    setIsProfileDialogOpen(false);
+  };
 
   return (
     <SidebarProvider>
@@ -51,7 +89,55 @@ export default function SettingsPage() {
                     <CardDescription>Update your personal information.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button>Edit Profile</Button>
+                    <Dialog open={isProfileDialogOpen} onOpenChange={setIsProfileDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button>Edit Profile</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Edit Profile</DialogTitle>
+                                <DialogDescription>
+                                    Make changes to your profile here. Click save when you're done.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <Form {...form}>
+                                <form onSubmit={form.handleSubmit(onProfileSubmit)} className="space-y-4">
+                                    <FormField
+                                        control={form.control}
+                                        name="name"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Name</FormLabel>
+                                                <FormControl>
+                                                    <Input placeholder="Your name" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="avatar"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Avatar URL</FormLabel>
+                                                <FormControl>
+                                                    <Input placeholder="https://example.com/avatar.png" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button type="button" variant="outline">Cancel</Button>
+                                        </DialogClose>
+                                        <Button type="submit">Save Changes</Button>
+                                    </DialogFooter>
+                                </form>
+                            </Form>
+                        </DialogContent>
+                    </Dialog>
                 </CardContent>
             </Card>
 
