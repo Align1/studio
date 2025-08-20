@@ -5,27 +5,18 @@ import { useState } from 'react';
 import type { Timeframe, TimeTrackingItem } from '@/data/time-data';
 import { timeData as initialTimeData } from '@/data/time-data';
 import { ProfileCard } from '@/components/dashboard/ProfileCard';
-import { TimeCard } from '@/components/dashboard/TimeCard';
-import { Header } from '@/components/dashboard/Header';
 import { Plus } from 'lucide-react';
 import { AddTaskForm } from '@/components/dashboard/AddTaskForm';
-import { time } from 'console';
+import { Sidebar, SidebarContent, SidebarHeader, SidebarTrigger, SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { TimeframeSwitcher } from '@/components/dashboard/TimeframeSwitcher';
+import { HoursChart } from '@/components/dashboard/HoursChart';
+import { TaskList } from '@/components/dashboard/TaskList';
+import { PomodoroTimer } from '@/components/dashboard/PomodoroTimer';
 
 export default function Home() {
-  const [timeframe, setTimeframe] = useState<Timeframe>('weekly');
+  const [timeframe, setTimeframe] = useState<Timeframe>('daily');
   const [timeData, setTimeData] = useState(initialTimeData);
-
-  const handleUpdateTask = (taskId: string, newDescription: string) => {
-    setTimeData(
-      timeData.map((task) =>
-        task.title === taskId ? { ...task, description: newDescription } : task
-      )
-    );
-  };
-
-  const handleDeleteTask = (taskId: string) => {
-    setTimeData(timeData.filter((task) => task.title !== taskId));
-  };
 
   const handleAddTask = (newTask: Omit<TimeTrackingItem, 'icon' | 'color' | 'timeframes'>) => {
     const newTimeTrackingItem: TimeTrackingItem = {
@@ -67,38 +58,31 @@ export default function Home() {
 
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 lg:p-8">
-      <div className="w-full max-w-6xl space-y-8">
-        <Header>
-            <AddTaskForm 
-              onAddTask={handleAddTask} 
-              projects={timeData.map(t => t.title)}
-            />
-        </Header>
-        <main className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-1">
-            <ProfileCard
-              selectedTimeframe={timeframe}
-              setTimeframe={setTimeframe}
-            />
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader className="flex items-center justify-between">
+          <h1 className="text-xl font-bold">Time Tracker</h1>
+          <AddTaskForm onAddTask={handleAddTask} projects={timeData.map(t => t.title)}>
+            <Button variant="ghost" size="icon">
+              <Plus />
+            </Button>
+          </AddTaskForm>
+        </SidebarHeader>
+        <SidebarContent className="p-4 space-y-6">
+          <ProfileCard selectedTimeframe={timeframe} setTimeframe={setTimeframe} />
+          <TimeframeSwitcher selected={timeframe} onSelect={setTimeframe} />
+          <HoursChart timeframe={timeframe} />
+          <TaskList timeframe={timeframe} />
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset className="flex flex-col items-center justify-center p-4">
+          <header className="flex w-full items-center justify-start p-2 md:hidden">
+             <SidebarTrigger />
+          </header>
+          <div className="flex-grow w-full max-w-md flex items-center justify-center">
+            <PomodoroTimer />
           </div>
-          <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {timeData.map((item) => (
-              <TimeCard
-                key={item.title}
-                title={item.title}
-                description={item.description}
-                icon={item.icon}
-                bgColor={item.color}
-                timeframeData={item.timeframes[timeframe]}
-                timeframe={timeframe}
-                onUpdate={handleUpdateTask}
-                onDelete={handleDeleteTask}
-              />
-            ))}
-          </div>
-        </main>
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

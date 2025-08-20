@@ -1,4 +1,3 @@
-
 import type { FC } from 'react';
 import { useState } from 'react';
 import type { LucideProps } from 'lucide-react';
@@ -20,7 +19,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import {
   Dialog,
@@ -38,7 +36,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import type { Timeframe, TimeframeData } from '@/data/time-data';
 import { cn } from '@/lib/utils';
-import { time } from 'console';
 
 interface TimeCardProps {
   title: string;

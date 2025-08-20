@@ -16,14 +16,14 @@ export function TimeframeSwitcher({ selected, onSelect }: TimeframeSwitcherProps
       type="single"
       value={selected}
       onValueChange={(value: Timeframe) => value && onSelect(value)}
-      className="w-full"
+      className="w-full justify-between"
     >
       {timeframes.map((tf) => (
         <ToggleGroupItem
           key={tf}
           value={tf}
           aria-label={`Select ${tf}`}
-          className="capitalize flex-1"
+          className="capitalize flex-1 data-[state=on]:bg-card text-muted-foreground data-[state=on]:text-foreground"
         >
           {tf}
         </ToggleGroupItem>

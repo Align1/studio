@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,13 +24,11 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from '@/components/ui/form';
 
@@ -48,9 +45,10 @@ type AddTaskValues = z.infer<typeof addTaskSchema>;
 interface AddTaskFormProps {
   onAddTask: (task: AddTaskValues) => void;
   projects: string[];
+  children: React.ReactNode;
 }
 
-export function AddTaskForm({ onAddTask, projects }: AddTaskFormProps) {
+export function AddTaskForm({ onAddTask, projects, children }: AddTaskFormProps) {
   const [isOpen, setIsOpen] = useState(false);
   const form = useForm<AddTaskValues>({
     resolver: zodResolver(addTaskSchema),
@@ -72,10 +70,7 @@ export function AddTaskForm({ onAddTask, projects }: AddTaskFormProps) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Task
-        </Button>
+        {children}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
