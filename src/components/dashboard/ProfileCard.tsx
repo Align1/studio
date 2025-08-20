@@ -15,7 +15,6 @@ export const ProfileCard: FC = () => {
           <p className="text-sm text-muted-foreground">Freelancer</p>
         </div>
       </div>
-      <Button variant="outline" className="w-full mt-4">Edit</Button>
     </div>
   );
 };

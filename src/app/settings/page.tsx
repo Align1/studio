@@ -47,6 +47,16 @@ export default function SettingsPage() {
             <div className="space-y-8">
             <Card>
                 <CardHeader>
+                    <CardTitle>Profile</CardTitle>
+                    <CardDescription>Update your personal information.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button>Edit Profile</Button>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
                     <CardTitle>Pomodoro</CardTitle>
                     <CardDescription>Customize your Pomodoro timer settings.</CardDescription>
                 </CardHeader>
