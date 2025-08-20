@@ -2,10 +2,9 @@
 'use client';
 
 import { useState } from 'react';
-import type { Timeframe, TimeTrackingItem } from '@/data/time-data';
-import { timeData as initialTimeData } from '@/data/time-data';
+import type { Timeframe } from '@/data/time-data';
 import { ProfileCard } from '@/components/dashboard/ProfileCard';
-import { Plus } from 'lucide-react';
+import { Plus, Settings } from 'lucide-react';
 import { AddTaskForm } from '@/components/dashboard/AddTaskForm';
 import { Sidebar, SidebarContent, SidebarHeader, SidebarTrigger, SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
@@ -13,47 +12,15 @@ import { TimeframeSwitcher } from '@/components/dashboard/TimeframeSwitcher';
 import { HoursChart } from '@/components/dashboard/HoursChart';
 import { TaskList } from '@/components/dashboard/TaskList';
 import { PomodoroTimer } from '@/components/dashboard/PomodoroTimer';
+import Link from 'next/link';
+
 
 export default function Home() {
   const [timeframe, setTimeframe] = useState<Timeframe>('daily');
-  const [timeData, setTimeData] = useState(initialTimeData);
 
-  const handleAddTask = (newTask: Omit<TimeTrackingItem, 'icon' | 'color' | 'timeframes'>) => {
-    const newTimeTrackingItem: TimeTrackingItem = {
-      ...newTask,
-      icon: Plus,
-      color: '#4f4f4f',
-      timeframes: {
-        daily: { current: 0, previous: 0 },
-        weekly: { current: 0, previous: 0 },
-        monthly: { current: 0, previous: 0 },
-      },
-    };
 
-    const projectExists = timeData.some(item => item.title === newTask.project);
-
-    if (projectExists) {
-        setTimeData(
-            timeData.map(item => 
-                item.title === newTask.project 
-                    ? { ...item, description: `${item.description}, ${newTask.title}` } 
-                    : item
-            )
-        );
-    } else {
-        const newProject: TimeTrackingItem = {
-            title: newTask.project,
-            description: newTask.title,
-            icon: Plus,
-            color: '#4f4f4f',
-            timeframes: {
-              daily: { current: 0, previous: 0 },
-              weekly: { current: 0, previous: 0 },
-              monthly: { current: 0, previous: 0 },
-            },
-        };
-        setTimeData(prev => [...prev, newProject]);
-    }
+  const handleAddTask = () => {
+    // ...
   };
 
 
@@ -62,11 +29,18 @@ export default function Home() {
       <Sidebar>
         <SidebarHeader className="flex items-center justify-between">
           <h1 className="text-xl font-bold">Time Tracker</h1>
-          <AddTaskForm onAddTask={handleAddTask} projects={timeData.map(t => t.title)}>
-            <Button variant="ghost" size="icon">
-              <Plus />
-            </Button>
-          </AddTaskForm>
+          <div className="flex items-center">
+            <AddTaskForm onAddTask={handleAddTask} projects={[]}>
+              <Button variant="ghost" size="icon">
+                <Plus />
+              </Button>
+            </AddTaskForm>
+            <Link href="/settings">
+              <Button variant="ghost" size="icon">
+                <Settings />
+              </Button>
+            </Link>
+          </div>
         </SidebarHeader>
         <SidebarContent className="p-4 space-y-6">
           <ProfileCard />
