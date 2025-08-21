@@ -11,6 +11,13 @@ export const ProfileCard = () => {
   const [avatar, setAvatar] = useState('https://placehold.co/100x100.png');
   const [fallback, setFallback] = useState('LB');
 
+  const isSafeImageSrc = (src: string) => {
+    return (
+      /^https?:\/\//i.test(src) ||
+      /^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(src)
+    );
+  };
+
   useEffect(() => {
     const storedName = localStorage.getItem('userName');
     const storedAvatar = localStorage.getItem('userAvatar');
@@ -18,7 +25,7 @@ export const ProfileCard = () => {
       setName(storedName);
       setFallback(storedName.charAt(0).toUpperCase());
     }
-    if (storedAvatar) {
+    if (storedAvatar && isSafeImageSrc(storedAvatar)) {
       setAvatar(storedAvatar);
     }
 
@@ -29,7 +36,7 @@ export const ProfileCard = () => {
             setName(updatedName);
             setFallback(updatedName.charAt(0).toUpperCase());
         }
-        if (updatedAvatar) {
+        if (updatedAvatar && isSafeImageSrc(updatedAvatar)) {
             setAvatar(updatedAvatar);
         }
     };

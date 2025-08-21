@@ -1,5 +1,19 @@
+export type ProjectItem = {
+  id: number;
+  title: string;
+  description: string;
+  time: string;
+  image: string;
+  hint: string;
+};
 
-export const projectData = {
+export type ProjectBuckets = {
+  daily: ProjectItem[];
+  weekly: ProjectItem[];
+  monthly: ProjectItem[];
+};
+
+export const projectData: ProjectBuckets = {
   daily: [
     { id: 1, title: 'Project A', description: '8:00 AM - 12:00 PM', time: '4h 0m 0s', image: 'https://placehold.co/100x100.png', hint: 'abstract art' },
     { id: 2, title: 'Meeting with Client', description: '1:00 PM - 3:00 PM', time: '2h 0m 0s', image: 'https://placehold.co/100x100.png', hint: 'neutral tones' },
