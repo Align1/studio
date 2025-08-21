@@ -24,5 +24,5 @@ const nextConfig: NextConfig = {
 export default withPWA({
     dest: 'public',
     register: true,
-    skipWaiting: true,
+    // skipWaiting is not a valid option in this plugin's types; using default behavior
   })(nextConfig);

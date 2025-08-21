@@ -52,7 +52,7 @@ export default function SettingsPage() {
 
     const storedTheme = localStorage.getItem('theme') || 'dark';
     setTheme(storedTheme);
-    document.documentElement.className = storedTheme;
+    document.documentElement.classList.toggle('dark', storedTheme === 'dark');
   }, [form]);
 
   const onProfileSubmit = (data: ProfileFormValues) => {
@@ -68,7 +68,7 @@ export default function SettingsPage() {
     if (newTheme) {
       setTheme(newTheme);
       localStorage.setItem('theme', newTheme);
-      document.documentElement.className = newTheme;
+      document.documentElement.classList.toggle('dark', newTheme === 'dark');
        // This is a bit of a hack to trigger a storage event that other tabs will listen to
       window.dispatchEvent(new Event('storage'));
     }

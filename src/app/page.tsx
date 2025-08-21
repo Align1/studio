@@ -10,10 +10,15 @@ import { AddTaskForm } from '@/components/dashboard/AddTaskForm';
 import { Sidebar, SidebarContent, SidebarHeader, SidebarTrigger, SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { TimeframeSwitcher } from '@/components/dashboard/TimeframeSwitcher';
-import { HoursChart } from '@/components/dashboard/HoursChart';
+import dynamic from 'next/dynamic';
 import { TaskList, Project } from '@/components/dashboard/TaskList';
 import Link from 'next/link';
 import { projectData as initialProjectData } from '@/data/projects';
+
+const HoursChart = dynamic(() => import('@/components/dashboard/HoursChart').then(m => m.HoursChart), {
+  ssr: false,
+  loading: () => null,
+});
 
 
 export default function Home() {
@@ -53,8 +58,7 @@ export default function Home() {
   }, [activeTaskId]);
 
   useEffect(() => {
-    // @ts-ignore
-    setTasks(initialProjectData[timeframe] || initialProjectData.daily);
+    setTasks((initialProjectData as any)[timeframe] || initialProjectData.daily);
     setActiveTaskId(null);
   }, [timeframe]);
 
